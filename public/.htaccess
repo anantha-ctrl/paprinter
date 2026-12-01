@@ -1,0 +1,11 @@
+# Send every non-file request to index.html so React Router URLs
+# (e.g. /products/123) work on refresh. Real files such as /api/enquiry.php
+# are served as normal.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+  RewriteRule ^index\.html$ - [L]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule . /index.html [L]
+</IfModule>
