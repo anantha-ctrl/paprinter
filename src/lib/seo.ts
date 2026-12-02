@@ -21,17 +21,21 @@ export function usePageMeta(title: string, description: string) {
  * Scrolls to the section named in the URL hash (e.g. /#contact) whenever a
  * link is followed — including clicking the same link twice.
  */
+/** Scrolls the page to a section by id ("home" means the very top). */
+export function scrollToSection(id: string) {
+  if (id === 'home') {
+    window.scrollTo({ top: 0 });
+    return;
+  }
+  document.getElementById(id)?.scrollIntoView({ block: 'start' });
+}
+
 export function ScrollToHash() {
   const { hash, key } = useLocation();
 
   useEffect(() => {
     if (!hash) return;
-    const id = decodeURIComponent(hash.slice(1));
-    if (id === 'home') {
-      window.scrollTo({ top: 0 });
-      return;
-    }
-    document.getElementById(id)?.scrollIntoView({ block: 'start' });
+    scrollToSection(decodeURIComponent(hash.slice(1)));
   }, [hash, key]);
 
   return null;

@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
 import WhatsAppIcon from '@/components/WhatsAppIcon';
 import { BUSINESS, SECTIONS, sectionLink, whatsappLink } from '@/data/services';
+import { scrollToSection } from '@/lib/seo';
 
 /** How far below the top of the window a section must start to count as "current". */
 const ACTIVE_OFFSET = 140;
@@ -13,6 +14,11 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState<string>(SECTIONS[0].id);
   const location = useLocation();
+  /**
+   * Section picked from the mobile menu. Closing the menu cancels a smooth
+   * scroll already under way, so we scroll again once it has finished closing.
+   */
+  const pendingSection = useRef<string | null>(null);
 
   useEffect(() => {
     const onScroll = () => {
@@ -109,7 +115,13 @@ export default function Navbar() {
         </button>
       </nav>
 
-      <AnimatePresence>
+      <AnimatePresence
+        onExitComplete={() => {
+          const id = pendingSection.current;
+          pendingSection.current = null;
+          if (id) scrollToSection(id);
+        }}
+      >
         {open && (
           <motion.div
             initial={{ opacity: 0, height: 0 }}
@@ -123,6 +135,10 @@ export default function Navbar() {
                 <Link
                   key={link.id}
                   to={sectionLink(link.id)}
+                  onClick={() => {
+                    pendingSection.current = link.id;
+                    setOpen(false);
+                  }}
                   aria-current={active === link.id ? 'location' : undefined}
                   className={`block rounded-lg px-4 py-3 text-sm font-semibold uppercase tracking-[0.14em] ${
                     active === link.id
